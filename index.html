@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Atacadão Medeiros - Cadastro de Colaboradores</title>
+
+    <!-- jsPDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+
+    <style>
+        :root {
+            --azul: #0B4F8B;
+            --azul-escuro: #08325A;
+            --azul-claro: #1565C0;
+            --amarelo: #F5A623;
+            --amarelo-claro: #FFD54F;
+            --amarelo-escuro: #E69500;
+            --vermelho: #D32F2F;
+            --vermelho-claro: #EF5350;
+            --branco: #FFFFFF;
+            --cinza-claro: #F5F5F5;
+            --cinza-medio: #E0E0E0;
+            --cinza-escuro: #757575;
+            --texto: #212121;
+            --sombra: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --sombra-hover: 0 6px 24px rgba(0, 0, 0, 0.18);
+            --raio: 16px;
+            --raio-botao: 28px;
+            --transicao: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --safe-bottom: env(safe-area-inset-bottom, 16px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--texto);
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: manipulation;
+            overflow-x: hidden;
+            padding: 0 0 var(--safe-bottom) 0;
+        }
+
+        /* ============ CONTAINER PRINCIPAL ============ */
+        .app-container {
+            width: 100%;
+            max-width: 520px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: var(--safe-bottom);
+        }
+
+        /* ============ SEÇÕES ============ */
+        .section {
+            width: 100%;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            flex-shrink: 0;
+            will-change: opacity, transform;
+        }
+
+        .section.hidden {
+            display: none;
+        }
+
+        /* ============ LANDING PAGE (HERO) ============ */
+        .landing {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 40px 20px;
+            padding-bottom: calc(40px + var(--safe-bottom));
+            text-align: center;
+            animation: fadeInUp 0.6s ease;
+            background: linear-gradient(135deg, #D32F2F 0%, #C62828 18%, #0B4F8B 62%, #08325A 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .landing::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(255, 255, 255, 0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-logo {
+            width: 180px;
+            height: auto;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.35));
+            position: relative;
+            z-index: 1;
+            transition: transform var(--transicao);
+            animation: logoFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .hero-logo:active {
+            transform: scale(1.04);
+        }
+
+        .landing-message {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: var(--raio);
+            padding: 24px 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            max-width: 420px;
+            width: 100%;
+            text-align: left;
+            border-left: 5px solid var(--amarelo);
+            position: relative;
+            z-index: 1;
+        }
+        .landing-message p {
+            font-size: 1rem;
+            color: #3a3a3a;
+            line-height: 1.6;
+            margin: 0;
+            white-space: pre-line;
+        }
+        .landing-message .highlight {
+            font-weight: 700;
+            color: var(--azul);
+        }
+
+        .wave-hand-svg {
+            display: inline-block;
+            vertical-align: middle;
+            animation: waveHand 1.4s ease-in-out infinite;
+            transform-origin: bottom center;
+            margin-left: 2px;
+        }
+
+        @keyframes waveHand {
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+            25% {
+                transform: rotate(18deg);
+            }
+            75% {
+                transform: rotate(-14deg);
+            }
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #ffffff, #f0f4f8);
+            color: var(--azul-escuro);
+            font-weight: 700;
+            font-size: 1.15rem;
+            padding: 16px 36px;
+            border: 2.5px solid rgba(255, 255, 255, 0.6);
+            border-radius: var(--raio-botao);
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+            transition: all var(--transicao);
+            margin-top: 24px;
+            letter-spacing: 0.3px;
+            width: 100%;
+            max-width: 340px;
+            text-transform: none;
+            -webkit-appearance: none;
+            user-select: none;
+            -webkit-user-select: none;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            will-change: transform;
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: background var(--transicao);
+            border-radius: var(--raio-botao);
+        }
+        .btn-primary:active::after {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary:active {
+            transform: scale(0.96);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+        .btn-primary .btn-icon-svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        /* ============ FORMULÁRIO ============ */
+        .form-section {
+            padding: 20px 16px 40px;
+            padding-bottom: calc(40px + var(--safe-bottom));
+            animation: fadeInUp 0.5s ease;
+            background: #f0f4f8;
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .form-header .form-logo {
+            height: 44px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .btn-back {
+            background: var(--branco);
+            border: 2px solid var(--cinza-medio);
+            border-radius: 24px;
+            padding: 10px 18px;
+            font-weight: 700;
+            color: var(--cinza-escuro);
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all var(--transicao);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            -webkit-appearance: none;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .btn-back:active {
+            background: #e8e8e8;
+            border-color: #bbb;
+            transform: scale(0.96);
+        }
+        .btn-back .back-arrow {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .form-card {
+            background: var(--branco);
+            border-radius: var(--raio);
+            padding: 24px 18px;
+            box-shadow: var(--sombra);
+            width: 100%;
+        }
+
+        .form-card h2 {
+            font-size: 1.3rem;
+            color: var(--azul-escuro);
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .form-card h2 .title-icon-svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            color: var(--azul);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #444;
+            margin-bottom: 5px;
+            letter-spacing: 0.2px;
+        }
+        .form-group label .label-icon-svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            color: var(--azul-claro);
+        }
+        .form-group label .required {
+            color: var(--vermelho);
+            margin-left: 2px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border: 2px solid var(--cinza-medio);
+            border-radius: 12px;
+            background: var(--cinza-claro);
+            transition: all var(--transicao);
+            color: var(--texto);
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+            touch-action: manipulation;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--azul-claro);
+            background: var(--branco);
+            box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.08);
+        }
+        .form-group input.error,
+        .form-group select.error {
+            border-color: var(--vermelho-claro);
+            background: #fff5f5;
+            box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.06);
+        }
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23757575'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .date-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .date-group .field-day {
+            flex: 1 1 60px;
+            min-width: 55px;
+        }
+        .date-group .field-month {
+            flex: 2 1 120px;
+            min-width: 100px;
+        }
+        .date-group .field-year {
+            flex: 2 1 120px;
+            min-width: 100px;
+        }
+        .date-group input,
+        .date-group select {
+            text-align: center;
+            padding: 14px 8px;
+        }
+
+        /* Opções mutuamente exclusivas */
+        .toggle-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .toggle-option {
+            flex: 1 1 130px;
+            min-width: 120px;
+            padding: 14px 16px;
+            border: 2.5px solid var(--cinza-medio);
+            border-radius: 14px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all var(--transicao);
+            background: var(--branco);
+            user-select: none;
+            -webkit-user-select: none;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            touch-action: manipulation;
+        }
+        .toggle-option.active {
+            border-color: var(--azul);
+            background: #eef5fb;
+            color: var(--azul);
+            box-shadow: 0 0 0 6px rgba(11, 79, 139, 0.06);
+        }
+        .toggle-option .indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2.5px solid var(--cinza-medio);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transicao);
+            flex-shrink: 0;
+        }
+        .toggle-option.active .indicator {
+            border-color: var(--azul);
+            background: var(--azul);
+        }
+        .toggle-option.active .indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+        .toggle-option .toggle-icon-svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .conditional-fields {
+            overflow: hidden;
+            transition: max-height 0.45s ease, opacity 0.35s ease, margin 0.35s ease;
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+            margin-bottom: 0;
+            pointer-events: none;
+        }
+        .conditional-fields.visible {
+            max-height: 600px;
+            opacity: 1;
+            margin-top: 4px;
+            margin-bottom: 12px;
+            pointer-events: auto;
+        }
+        .conditional-fields .inner {
+            padding: 12px 16px;
+            background: #fafbfc;
+            border-radius: 12px;
+            border: 1.5px dashed #dde4ed;
+        }
+        .conditional-fields .form-group {
+            margin-bottom: 10px;
+        }
+        .conditional-fields .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Botão Finalizar Formulário */
+        .btn-finalizar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+            width: 100%;
+            background: linear-gradient(135deg, #0B4F8B, #1565C0);
+            color: white;
+            font-weight: 800;
+            font-size: 1.2rem;
+            padding: 18px 28px;
+            border: none;
+            border-radius: 34px;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(11, 79, 139, 0.45);
+            transition: all var(--transicao);
+            letter-spacing: 0.4px;
+            -webkit-appearance: none;
+            user-select: none;
+            -webkit-user-select: none;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+            touch-action: manipulation;
+        }
+        .btn-finalizar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: background var(--transicao);
+            border-radius: 34px;
+        }
+        .btn-finalizar:active::after {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .btn-finalizar:active {
+            transform: scale(0.97);
+            box-shadow: 0 6px 18px rgba(11, 79, 139, 0.5);
+        }
+
+        /* ============ TELA DE SUCESSO ============ */
+        .success-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 32px 16px;
+            padding-bottom: calc(32px + var(--safe-bottom));
+            background: linear-gradient(180deg, #f8fafc 0%, #ffffff 70%);
+            animation: fadeInUp 0.55s ease;
+            will-change: opacity, transform;
+        }
+        .success-card {
+            background: white;
+            border-radius: var(--raio);
+            padding: 32px 20px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 460px;
+            width: 100%;
+            border-top: 6px solid var(--azul);
+            position: relative;
+        }
+        .success-card .success-decor {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56px;
+            height: 56px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(11, 79, 139, 0.2);
+        }
+        .success-logo {
+            width: 130px;
+            height: auto;
+            margin-top: 12px;
+            margin-bottom: 16px;
+            animation: logoFloat 6s ease-in-out infinite;
+        }
+        .success-card h2 {
+            font-size: 1.8rem;
+            color: var(--azul-escuro);
+            font-weight: 900;
+            letter-spacing: -0.3px;
+            margin-bottom: 14px;
+        }
+        .success-card .success-message {
+            font-size: 0.98rem;
+            color: #444;
+            line-height: 1.65;
+            margin-bottom: 28px;
+            white-space: pre-line;
+            text-align: center;
+            font-weight: 500;
+        }
+        .success-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        .success-actions .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .success-actions .row .btn-action {
+            flex: 1 1 0;
+            min-width: 100px;
+        }
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px 18px;
+            border-radius: var(--raio-botao);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transicao);
+            letter-spacing: 0.2px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            -webkit-appearance: none;
+            user-select: none;
+            -webkit-user-select: none;
+            position: relative;
+            overflow: hidden;
+            will-change: transform;
+            touch-action: manipulation;
+        }
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+        .btn-action .btn-icon-svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .btn-action.copy-btn {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #c8e6c9;
+        }
+        .btn-action.copy-btn:active {
+            background: #c8e6c9;
+        }
+        .btn-action.share-btn {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 2px solid #bbdefb;
+        }
+        .btn-action.share-btn:active {
+            background: #bbdefb;
+        }
+        .btn-action.pdf-btn {
+            background: #fff3e0;
+            color: #bf360c;
+            border: 2px solid #ffe0b2;
+        }
+        .btn-action.pdf-btn:active {
+            background: #ffe0b2;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            bottom: calc(28px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: #263238;
+            color: white;
+            padding: 14px 26px;
+            border-radius: 28px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+            z-index: 999;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            background: #2e7d32;
+        }
+        .toast.error {
+            background: #c62828;
+        }
+        .toast .toast-icon-svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* ============ RESPONSIVO (Desktop) ============ */
+        @media (min-width: 600px) {
+            .app-container {
+                padding: 20px 0;
+                min-height: auto;
+            }
+            .landing {
+                min-height: auto;
+                padding: 50px 20px 40px;
+            }
+            .form-section {
+                padding: 20px 8px 40px;
+            }
+            .form-card {
+                padding: 32px 28px;
+            }
+            .hero-logo {
+                width: 220px;
+            }
+            .success-actions .row {
+                flex-wrap: nowrap;
+            }
+            .toast {
+                bottom: 28px;
+            }
+        }
+
+        /* ============ UTILITÁRIOS ============ */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+
+    <meta property="og:title" content="Formulário Oficial - Medeiros Atacador Medeiros">
+    <meta property="og:description" content="Preencha o formulário oficial da empresa Medeiros Atacador Medeiros.">
+    <meta property="og:image" content="https://edydase37-web.github.io/Pngthumb/thumbnail.png">
+    <meta property="og:url" content="https://edydase37-web.github.io/am003/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- ==================== LANDING PAGE (HERO) ==================== -->
+        <section class="section landing" id="landingSection" aria-label="Tela inicial">
+            <img
+            src="https://raw.githubusercontent.com/dotaedy30-bit/Atacado-M/main/imagem/A-MEDEIROS.png"
+            alt="Atacadão Medeiros"
+            class="hero-logo"
+            >
+
+            <div class="landing-message">
+                <p>
+                    <span class="highlight">Seja muito bem-vindo(a) à equipe Atacadão Medeiros!</span>
+
+                    Estamos construindo uma equipe cada vez mais unida, organizada e próxima de cada colaborador. Por isso, precisamos atualizar algumas informações importantes do nosso time.
+
+                    Esse cadastro será fundamental para futuros projetos internos, homenagens especiais, ações comemorativas e melhorias voltadas à nossa equipe.
+
+                    Preencha seus dados com atenção e faça parte dessa nova etapa junto com a família Medeiros.
+
+                    Agradecemos pela sua colaboração e por caminhar conosco todos os dias.
+                </p>
+            </div>
+
+            <button class="btn-primary" id="btnGoToForm" aria-label="Preencher dados do formulário">
+                <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                    <path d="m15 5 4 4"/>
+                </svg>
+                Preencher Dados
+            </button>
+        </section>
+
+        <!-- ==================== FORMULÁRIO ==================== -->
+        <section class="section form-section hidden" id="formSection" aria-label="Formulário de cadastro">
+            <div class="form-header">
+                <button class="btn-back" id="btnBack" aria-label="Voltar para tela inicial">
+                    <span class="back-arrow" aria-hidden="true">←</span> Voltar
+                </button>
+                <img
+                src="https://raw.githubusercontent.com/dotaedy30-bit/Atacado-M/main/imagem/A-MEDEIROS.png"
+                alt="Atacadão Medeiros"
+                class="form-logo"
+                >
+            </div>
+
+            <div class="form-card" id="formCard">
+                <h2>
+                    <svg class="title-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    Cadastro do Colaborador
+                </h2>
+
+                <div class="form-group">
+                    <label for="nome">
+                        <svg class="label-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Nome completo <span class="required">*</span>
+                    </label>
+                    <input type="text" id="nome" placeholder="Digite seu nome completo" autocomplete="name" maxlength="120">
+                </div>
+
+                <div class="form-group">
+                    <label for="telefone">
+                        <svg class="label-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        Telefone <span class="required">*</span>
+                    </label>
+                    <input type="tel" id="telefone" placeholder="(XX) XXXXX-XXXX" autocomplete="tel-national"
+                    inputmode="tel" maxlength="16">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        Data de Nascimento <span class="required">*</span>
+                    </label>
+                    <div class="date-group">
+                        <div class="field-day">
+                            <input type="number" id="dia" placeholder="Dia" min="1" max="31" inputmode="numeric" aria-label="Dia de nascimento">
+                        </div>
+                        <div class="field-month">
+                            <select id="mes" aria-label="Mês de nascimento">
+                                <option value="" disabled selected>Mês</option>
+                                <option value="01">01 - Janeiro</option>
+                                <option value="02">02 - Fevereiro</option>
+                                <option value="03">03 - Março</option>
+                                <option value="04">04 - Abril</option>
+                                <option value="05">05 - Maio</option>
+                                <option value="06">06 - Junho</option>
+                                <option value="07">07 - Julho</option>
+                                <option value="08">08 - Agosto</option>
+                                <option value="09">09 - Setembro</option>
+                                <option value="10">10 - Outubro</option>
+                                <option value="11">11 - Novembro</option>
+                                <option value="12">12 - Dezembro</option>
+                            </select>
+                        </div>
+                        <div class="field-year">
+                            <select id="ano" aria-label="Ano de nascimento">
+                                <option value="" disabled selected>Ano</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <svg class="label-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        Endereço <span class="required">*</span>
+                    </label>
+                    <div class="toggle-options" id="toggleEndereco" role="radiogroup" aria-label="Tipo de endereço">
+                        <div class="toggle-option" data-value="cidade" role="radio" aria-checked="false" tabindex="0">
+                            <span class="indicator"></span>
+                            <svg class="toggle-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="2" width="16" height="20" rx="2" ry="2"/>
+                                <path d="M9 22v-4h6v4"/>
+                                <line x1="8" y1="6" x2="10" y2="6"/>
+                                <line x1="14" y1="6" x2="16" y2="6"/>
+                                <line x1="8" y1="10" x2="10" y2="10"/>
+                                <line x1="14" y1="10" x2="16" y2="10"/>
+                                <line x1="8" y1="14" x2="10" y2="14"/>
+                                <line x1="14" y1="14" x2="16" y2="14"/>
+                            </svg>
+                            Moro na cidade
+                        </div>
+                        <div class="toggle-option" data-value="vicinal" role="radio" aria-checked="false" tabindex="0">
+                            <span class="indicator"></span>
+                            <svg class="toggle-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22v-7"/>
+                                <path d="M9 15l3-3 3 3"/>
+                                <path d="M12 3L4 9l3 4h10l3-4z"/>
+                                <circle cx="12" cy="5" r="2"/>
+                            </svg>
+                            Moro na vicinal
+                        </div>
+                    </div>
+                </div>
+
+                <div class="conditional-fields" id="fieldsCidade">
+                    <div class="inner">
+                        <div class="form-group">
+                            <label for="bairro">Bairro</label>
+                            <input type="text" id="bairro" placeholder="Digite seu bairro" maxlength="80">
+                        </div>
+                        <div class="form-group">
+                            <label for="rua">Rua</label>
+                            <input type="text" id="rua" placeholder="Digite sua rua" maxlength="120">
+                        </div>
+                        <div class="form-group">
+                            <label for="numero">Número</label>
+                            <input type="text" id="numero" placeholder="Nº" maxlength="10" inputmode="numeric">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="conditional-fields" id="fieldsVicinal">
+                    <div class="inner">
+                        <div class="form-group">
+                            <label for="vicinal">Vicinal</label>
+                            <select id="vicinal">
+                                <option value="" disabled selected>Selecione a vicinal</option>
+                                <option value="Vicinal 24">Vicinal 24</option>
+                                <option value="Vicinal 26">Vicinal 26</option>
+                                <option value="Vicinal 27">Vicinal 27</option>
+                                <option value="Vicinal 28">Vicinal 28</option>
+                                <option value="Vicinal 29">Vicinal 29</option>
+                                <option value="Vicinal 30">Vicinal 30</option>
+                                <option value="Vicinal 31">Vicinal 31</option>
+                                <option value="Vicinal 32">Vicinal 32</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="km">KM</label>
+                            <select id="km">
+                                <option value="" disabled selected>Selecione o KM</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-finalizar" id="btnFinalizar" aria-label="Finalizar formulário">
+                    <svg class="btn-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Finalizar Formulário
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TELA DE SUCESSO ==================== -->
+        <section class="section success-section hidden" id="successSection" aria-label="Cadastro concluído">
+            <div class="success-card">
+                <div class="success-decor">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0B4F8B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                </div>
+                <img
+                src="https://raw.githubusercontent.com/dotaedy30-bit/Atacado-M/main/imagem/A-MEDEIROS.png"
+                alt="Atacadão Medeiros"
+                class="success-logo"
+                >
+                <h2>Formulário Finalizado!</h2>
+                <p class="success-message">
+                    Formulário finalizado com sucesso!
+
+                    Nossa equipe de marketing agradece profundamente pela sua participação e confiança.
+
+                    Cada colaborador faz parte da construção desse grande time que cresce todos os dias com união, dedicação e compromisso.
+
+                    Obrigado por fazer parte da família Medeiros.
+
+                    Seguimos juntos fortalecendo esse time incrível com muito carinho, confiança e parceria!
+                </p>
+                <div class="success-actions">
+                    <div class="row">
+                        <button class="btn-action copy-btn" id="btnCopiarSuccess" aria-label="Copiar dados formatados">
+                            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            Copiar Dados
+                        </button>
+                        <button class="btn-action share-btn" id="btnCompartilharSuccess" aria-label="Compartilhar via WhatsApp">
+                            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3"/>
+                                <circle cx="6" cy="12" r="3"/>
+                                <circle cx="18" cy="19" r="3"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            </svg>
+                            Compartilhar
+                        </button>
+                    </div>
+                    <button class="btn-action pdf-btn" id="btnPdfSuccess" aria-label="Gerar PDF do cadastro">
+                        <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                        Gerar PDF
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Toast de feedback -->
+    <div class="toast" id="toast" aria-live="polite"></div>
+
+    <script>
+        (function() {
+            // ============ REFERÊNCIAS DOM ============
+            const landingSection = document.getElementById('landingSection');
+            const formSection = document.getElementById('formSection');
+            const successSection = document.getElementById('successSection');
+            const btnGoToForm = document.getElementById('btnGoToForm');
+            const btnBack = document.getElementById('btnBack');
+            const toast = document.getElementById('toast');
+
+            // Inputs
+            const inputNome = document.getElementById('nome');
+            const inputTelefone = document.getElementById('telefone');
+            const inputDia = document.getElementById('dia');
+            const selectMes = document.getElementById('mes');
+            const selectAno = document.getElementById('ano');
+            const inputBairro = document.getElementById('bairro');
+            const inputRua = document.getElementById('rua');
+            const inputNumero = document.getElementById('numero');
+            const selectVicinal = document.getElementById('vicinal');
+            const selectKm = document.getElementById('km');
+
+            // Toggle endereço
+            const toggleEndereco = document.getElementById('toggleEndereco');
+            const toggleOptions = toggleEndereco.querySelectorAll('.toggle-option');
+            const fieldsCidade = document.getElementById('fieldsCidade');
+            const fieldsVicinal = document.getElementById('fieldsVicinal');
+
+            // Botões
+            const btnFinalizar = document.getElementById('btnFinalizar');
+            const btnCopiarSuccess = document.getElementById('btnCopiarSuccess');
+            const btnCompartilharSuccess = document.getElementById('btnCompartilharSuccess');
+            const btnPdfSuccess = document.getElementById('btnPdfSuccess');
+
+            // Estado
+            let tipoEndereco = null; // 'cidade' | 'vicinal' | null
+
+            // Detecção de iOS para otimizações específicas
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            // ============ INICIALIZAÇÃO ============
+            function init() {
+                // Preencher dropdown de KM e de Ano
+                populateKmSelect();
+                populateAnoSelect();
+
+                // Event listeners
+                btnGoToForm.addEventListener('click', showForm);
+                btnBack.addEventListener('click', showLanding);
+                inputTelefone.addEventListener('input', maskTelefone);
+                toggleEndereco.addEventListener('click', handleToggleClick);
+                toggleEndereco.addEventListener('keydown', handleToggleKeydown);
+                btnFinalizar.addEventListener('click', handleFinalizar);
+
+                btnCopiarSuccess.addEventListener('click', handleCopiar);
+                btnCompartilharSuccess.addEventListener('click', handleCompartilhar);
+                btnPdfSuccess.addEventListener('click', handleGerarPdf);
+
+                // Limitar dia
+                inputDia.addEventListener('input', limitDia);
+
+                // Otimização iOS: prevenir zoom indesejado em inputs
+                if (isIOS) {
+                    document.querySelectorAll('input, select').forEach(el => {
+                        el.addEventListener('gesturestart', function(e) {
+                            e.preventDefault();
+                        });
+                    });
+                }
+            }
+
+            function populateKmSelect() {
+                const fragment = document.createDocumentFragment();
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                defaultOption.textContent = 'Selecione o KM';
+                fragment.appendChild(defaultOption);
+
+                for (let km = 5; km <= 80; km += 5) {
+                    const option = document.createElement('option');
+                    option.value = `Km ${km}`;
+                    option.textContent = `Km ${km}`;
+                    fragment.appendChild(option);
+                }
+                selectKm.appendChild(fragment);
+            }
+
+            function populateAnoSelect() {
+                const fragment = document.createDocumentFragment();
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                defaultOption.textContent = 'Ano';
+                fragment.appendChild(defaultOption);
+
+                for (let ano = 2025; ano >= 1850; ano--) {
+                    const option = document.createElement('option');
+                    option.value = ano;
+                    option.textContent = ano;
+                    fragment.appendChild(option);
+                }
+                selectAno.appendChild(fragment);
+            }
+
+            // ============ NAVEGAÇÃO ============
+            function showForm() {
+                landingSection.classList.add('hidden');
+                successSection.classList.add('hidden');
+                formSection.classList.remove('hidden');
+                formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setTimeout(() => inputNome.focus(), 400);
+            }
+
+            function showLanding() {
+                formSection.classList.add('hidden');
+                successSection.classList.add('hidden');
+                landingSection.classList.remove('hidden');
+                landingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function showSuccess() {
+                formSection.classList.add('hidden');
+                successSection.classList.remove('hidden');
+                successSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ============ MÁSCARA TELEFONE ============
+            function maskTelefone(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 11) value = value.slice(0, 11);
+
+                let formatted = '';
+                if (value.length > 0) {
+                    formatted = '(' + value.slice(0, 2);
+                }
+                if (value.length > 2) {
+                    formatted += ') ' + value.slice(2, 7);
+                }
+                if (value.length > 7) {
+                    formatted += '-' + value.slice(7, 11);
+                }
+
+                e.target.value = formatted;
+            }
+
+            // ============ LIMITAR DIA ============
+            function limitDia(e) {
+                let val = parseInt(e.target.value, 10);
+                if (isNaN(val)) {
+                    e.target.value = '';
+                    return;
+                }
+                if (val < 1) e.target.value = '1';
+                if (val > 31) e.target.value = '31';
+            }
+
+            // ============ TOGGLE ENDEREÇO ============
+            function handleToggleClick(e) {
+                const option = e.target.closest('.toggle-option');
+                if (!option) return;
+                const value = option.dataset.value;
+
+                if (tipoEndereco === value) {
+                    tipoEndereco = null;
+                } else {
+                    tipoEndereco = value;
+                }
+                updateToggleUI();
+                updateConditionalFields();
+                clearEnderecoErrors();
+            }
+
+            function handleToggleKeydown(e) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    const option = e.target.closest('.toggle-option');
+                    if (!option) return;
+                    const value = option.dataset.value;
+                    if (tipoEndereco === value) {
+                        tipoEndereco = null;
+                    } else {
+                        tipoEndereco = value;
+                    }
+                    updateToggleUI();
+                    updateConditionalFields();
+                    clearEnderecoErrors();
+                }
+            }
+
+            function updateToggleUI() {
+                toggleOptions.forEach(opt => {
+                    const isActive = opt.dataset.value === tipoEndereco;
+                    opt.classList.toggle('active', isActive);
+                    opt.setAttribute('aria-checked', isActive ? 'true' : 'false');
+                });
+            }
+
+            function updateConditionalFields() {
+                if (tipoEndereco === 'cidade') {
+                    fieldsCidade.classList.add('visible');
+                    fieldsVicinal.classList.remove('visible');
+                    selectVicinal.selectedIndex = 0;
+                    selectKm.selectedIndex = 0;
+                } else if (tipoEndereco === 'vicinal') {
+                    fieldsVicinal.classList.add('visible');
+                    fieldsCidade.classList.remove('visible');
+                    inputBairro.value = '';
+                    inputRua.value = '';
+                    inputNumero.value = '';
+                } else {
+                    fieldsCidade.classList.remove('visible');
+                    fieldsVicinal.classList.remove('visible');
+                    inputBairro.value = '';
+                    inputRua.value = '';
+                    inputNumero.value = '';
+                    selectVicinal.selectedIndex = 0;
+                    selectKm.selectedIndex = 0;
+                }
+            }
+
+            function clearEnderecoErrors() {
+                [inputBairro, inputRua, inputNumero, selectVicinal, selectKm].forEach(el => el.classList.remove('error'));
+            }
+
+            // ============ VALIDAÇÃO ============
+            function clearAllErrors() {
+                document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            }
+
+            function validateForm() {
+                clearAllErrors();
+                const errors = [];
+
+                const nome = inputNome.value.trim();
+                if (!nome) {
+                    inputNome.classList.add('error');
+                    errors.push('Nome completo é obrigatório.');
+                }
+
+                const telefoneRaw = inputTelefone.value.replace(/\D/g, '');
+                if (!telefoneRaw || telefoneRaw.length < 10) {
+                    inputTelefone.classList.add('error');
+                    errors.push('Telefone válido é obrigatório (mínimo 10 dígitos).');
+                }
+
+                const dia = parseInt(inputDia.value, 10);
+                const mes = parseInt(selectMes.value, 10);
+                const ano = parseInt(selectAno.value, 10);
+                let dataValida = false;
+                if (!isNaN(dia) && !isNaN(mes) && !isNaN(ano) && mes >= 1 && mes <= 12 && dia >= 1 && dia <= 31 && ano >= 1850 && ano <= 2025) {
+                    const dateObj = new Date(ano, mes - 1, dia);
+                    if (dateObj.getFullYear() === ano && dateObj.getMonth() === mes - 1 && dateObj.getDate() === dia) {
+                        dataValida = true;
+                    }
+                }
+                if (!dataValida) {
+                    if (!inputDia.value) inputDia.classList.add('error');
+                    if (!selectMes.value) selectMes.classList.add('error');
+                    if (!selectAno.value) selectAno.classList.add('error');
+                    if (inputDia.value && selectMes.value && selectAno.value && !dataValida) {
+                        inputDia.classList.add('error');
+                        selectMes.classList.add('error');
+                        selectAno.classList.add('error');
+                    }
+                    errors.push('Data de nascimento válida é obrigatória.');
+                }
+
+                if (!tipoEndereco) {
+                    toggleOptions.forEach(opt => opt.style.outline = '2px solid #EF5350');
+                    errors.push('Selecione o tipo de endereço (cidade ou vicinal).');
+                    setTimeout(() => toggleOptions.forEach(opt => opt.style.outline = ''), 2500);
+                } else if (tipoEndereco === 'cidade') {
+                    const bairro = inputBairro.value.trim();
+                    const rua = inputRua.value.trim();
+                    const numero = inputNumero.value.trim();
+                    if (!bairro) { inputBairro.classList.add('error'); errors.push('Bairro é obrigatório.'); }
+                    if (!rua) { inputRua.classList.add('error'); errors.push('Rua é obrigatória.'); }
+                    if (!numero) { inputNumero.classList.add('error'); errors.push('Número é obrigatório.'); }
+                } else if (tipoEndereco === 'vicinal') {
+                    if (!selectVicinal.value) { selectVicinal.classList.add('error'); errors.push('Selecione a vicinal.'); }
+                    if (!selectKm.value) { selectKm.classList.add('error'); errors.push('Selecione o KM.'); }
+                }
+
+                return {
+                    valid: errors.length === 0,
+                    errors,
+                    data: dataValida ? { dia, mes, ano } : null,
+                    nome,
+                    telefoneRaw,
+                };
+            }
+
+            // ============ GERAR TEXTO FORMATADO ============
+            function gerarTextoFormatado(validationResult) {
+                const { nome, telefoneRaw, data } = validationResult;
+                const telefoneFormatado = formatTelefone(telefoneRaw);
+                const dataFormatada = data ?
+                    `${String(data.dia).padStart(2, '0')}/${String(data.mes).padStart(2, '0')}/${data.ano}` :
+                    'N/D';
+
+                let enderecoLinhas = '';
+                if (tipoEndereco === 'cidade') {
+                    const rua = inputRua.value.trim();
+                    const numero = inputNumero.value.trim();
+                    const bairro = inputBairro.value.trim();
+                    enderecoLinhas = `Rua ${rua}, Nº ${numero}\nBairro ${bairro}`;
+                } else if (tipoEndereco === 'vicinal') {
+                    enderecoLinhas = `${selectVicinal.value} - ${selectKm.value}`;
+                }
+
+                const texto =
+                    `Cadastro - Atacadão Medeiros\n\n` +
+                    `Nome: ${nome}\n` +
+                    `Telefone: ${telefoneFormatado}\n` +
+                    `Nascimento: ${dataFormatada}\n\n` +
+                    `Endereço:\n${enderecoLinhas}`;
+
+                return texto;
+            }
+
+            function formatTelefone(raw) {
+                if (raw.length === 11) {
+                    return `(${raw.slice(0,2)}) ${raw.slice(2,7)}-${raw.slice(7,11)}`;
+                } else if (raw.length === 10) {
+                    return `(${raw.slice(0,2)}) ${raw.slice(2,6)}-${raw.slice(6,10)}`;
+                }
+                return raw;
+            }
+
+            // ============ TOAST ============
+            let toastTimer;
+
+            function showToast(message, type = '') {
+                clearTimeout(toastTimer);
+
+                let iconSvg = '';
+                if (type === 'success') {
+                    iconSvg = `<svg class="toast-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>`;
+                } else if (type === 'error') {
+                    iconSvg = `<svg class="toast-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>`;
+                }
+
+                toast.innerHTML = iconSvg + ' ' + message;
+                toast.className = 'toast ' + type;
+                void toast.offsetWidth;
+                toast.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2800);
+            }
+
+            // ============ AÇÃO: FINALIZAR ============
+            function handleFinalizar() {
+                const validation = validateForm();
+                if (!validation.valid) {
+                    showToast('Preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+                showSuccess();
+            }
+
+            // ============ AÇÃO: COPIAR ============
+            async function handleCopiar() {
+                const validation = validateForm();
+                if (!validation.valid) {
+                    showToast('Preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+                const texto = gerarTextoFormatado(validation);
+                try {
+                    await navigator.clipboard.writeText(texto);
+                    showToast('Copiado com sucesso!', 'success');
+                } catch (err) {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = texto;
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    textarea.style.top = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.focus();
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Copiado com sucesso!', 'success');
+                    } catch (e) {
+                        showToast('Erro ao copiar. Tente novamente.', 'error');
+                    }
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            // ============ AÇÃO: COMPARTILHAR ============
+            async function handleCompartilhar() {
+                const validation = validateForm();
+                if (!validation.valid) {
+                    showToast('Preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+                const texto = gerarTextoFormatado(validation);
+
+                if (navigator.share && navigator.canShare && navigator.canShare({ text: texto })) {
+                    try {
+                        await navigator.share({ text: texto });
+                        return;
+                    } catch (err) {
+                        if (err.name === 'AbortError') return;
+                    }
+                }
+
+                const encoded = encodeURIComponent(texto);
+                const whatsappUrl = `https://wa.me/?text=${encoded}`;
+                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            }
+
+            // ============ AÇÃO: GERAR PDF (COMPATIBILIDADE TOTAL iOS) ============
+            function handleGerarPdf() {
+                const validation = validateForm();
+                if (!validation.valid) {
+                    showToast('Preencha todos os campos obrigatórios.', 'error');
+                    return;
+                }
+                const texto = gerarTextoFormatado(validation);
+                const nomeSanitizado = validation.nome.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_À-ÿ]/g, '').slice(0, 40) || 'Colaborador';
+                const filename = `Cadastro_${nomeSanitizado}.pdf`;
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4',
+                    });
+
+                    doc.setFont('Helvetica', 'normal');
+                    doc.setFontSize(18);
+                    doc.setTextColor(11, 79, 139);
+                    doc.text('CADASTRO - ATACADÃO MEDEIROS', doc.internal.pageSize.getWidth() / 2, 25, { align: 'center' });
+
+                    doc.setDrawColor(245, 166, 35);
+                    doc.setLineWidth(0.8);
+                    doc.line(20, 32, doc.internal.pageSize.getWidth() - 20, 32);
+
+                    doc.setFontSize(10);
+                    doc.setTextColor(117, 117, 117);
+                    doc.text('Vendendo barato de janeiro a janeiro', doc.internal.pageSize.getWidth() / 2, 40, { align: 'center' });
+
+                    doc.setFontSize(13);
+                    doc.setTextColor(33, 33, 33);
+                    const linhas = texto.split('\n');
+                    let y = 52;
+                    const lineHeight = 8;
+                    const marginLeft = 25;
+
+                    linhas.forEach((linha) => {
+                        if (y > 270) {
+                            doc.addPage();
+                            y = 25;
+                        }
+                        if (linha.startsWith('Nome:') || linha.startsWith('Telefone:') || linha.startsWith('Nascimento:') || linha.startsWith('Endereço:')) {
+                            doc.setFont('Helvetica', 'bold');
+                            doc.setTextColor(11, 79, 139);
+                        } else if (linha.startsWith('Cadastro')) {
+                            doc.setFont('Helvetica', 'normal');
+                            doc.setTextColor(33, 33, 33);
+                            return;
+                        } else {
+                            doc.setFont('Helvetica', 'normal');
+                            doc.setTextColor(33, 33, 33);
+                        }
+                        doc.text(linha, marginLeft, y);
+                        y += lineHeight;
+                    });
+
+                    doc.setFontSize(9);
+                    doc.setTextColor(158, 158, 158);
+                    doc.text('Atacadão Medeiros - Cadastro Interno', doc.internal.pageSize.getWidth() / 2, 285, { align: 'center' });
+
+                    // Geração robusta para mobile com fallback otimizado para iOS
+                    const blob = doc.output('blob');
+                    const blobUrl = URL.createObjectURL(blob);
+
+                    // Função de fallback iOS
+                    function openPdfFallback() {
+                        const iframe = document.createElement('iframe');
+                        iframe.style.display = 'none';
+                        iframe.src = blobUrl;
+                        document.body.appendChild(iframe);
+                        setTimeout(() => {
+                            document.body.removeChild(iframe);
+                        }, 5000);
+                        window.open(blobUrl, '_blank');
+                    }
+
+                    // Método principal: download via link
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = blobUrl;
+                    downloadLink.download = filename;
+                    downloadLink.style.display = 'none';
+                    document.body.appendChild(downloadLink);
+
+                    // Para iOS, usar um pequeno delay para garantir que o clique seja registrado
+                    if (isIOS) {
+                        setTimeout(() => {
+                            downloadLink.click();
+                            // Fallback adicional para Safari iOS
+                            setTimeout(() => {
+                                openPdfFallback();
+                            }, 800);
+                        }, 100);
+                    } else {
+                        downloadLink.click();
+                        // Fallback padrão para outros navegadores
+                        setTimeout(() => {
+                            window.open(blobUrl, '_blank');
+                        }, 600);
+                    }
+
+                    document.body.removeChild(downloadLink);
+
+                    // Limpar URL após tempo seguro
+                    setTimeout(() => {
+                        URL.revokeObjectURL(blobUrl);
+                    }, 5000);
+
+                    showToast('PDF gerado com sucesso!', 'success');
+                } catch (err) {
+                    console.error('Erro ao gerar PDF:', err);
+                    showToast('Erro ao gerar PDF. Tente novamente.', 'error');
+                }
+            }
+
+            // ============ INICIAR ============
+            init();
+
+            window._atacadaoMedeiros = {
+                showLanding,
+                showForm,
+                showSuccess,
+                tipoEndereco: () => tipoEndereco,
+            };
+
+            console.log('🛒 Atacadão Medeiros - Sistema de Cadastro Premium pronto!');
+        })();
+    </script>
+</body>
+</html>
